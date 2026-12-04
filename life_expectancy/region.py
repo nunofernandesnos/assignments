@@ -1,3 +1,4 @@
+"""Region enum with ISO country codes and aggregates."""
 from enum import Enum
 from typing import List
 
@@ -18,6 +19,8 @@ _NON_COUNTRY_CODES = frozenset(
 
 
 class Region(Enum):
+    """Geographic regions, including aggregate codes."""
+
     AL = "AL"
     AM = "AM"
     AT = "AT"
@@ -77,7 +80,7 @@ class Region(Enum):
 
     @classmethod
     def get_countries(cls) -> List["Region"]:
+        """Return only the regions that are actual countries."""
         return [
             region for region in cls if region.value not in _NON_COUNTRY_CODES
         ]
-

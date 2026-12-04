@@ -3,6 +3,7 @@ from life_expectancy.region import Region
 
 
 def test_get_countries_excludes_aggregates():
+    """Aggregates must not be returned as countries."""
     countries = Region.get_countries()
 
     assert Region.PT in countries
