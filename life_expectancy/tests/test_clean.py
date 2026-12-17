@@ -20,6 +20,37 @@ def test_clean_data_other_region(eu_life_expectancy_raw):
     assert set(cleaned["region"]) == {"FR"}
 
 
+def test_clean_json_records():
+    """JSON records are normalized to the same cleaned output columns."""
+    raw = pd.DataFrame(
+        [
+            {
+                "unit": "YR",
+                "sex": "T",
+                "age": "Y_LT1",
+                "country": "PT",
+                "year": 2020,
+                "life_expectancy": 80.5,
+                "flag": "",
+                "flag_detail": None,
+            }
+        ]
+    )
+
+    cleaned = clean_data(raw, Region.PT)
+
+    assert cleaned.to_dict("records") == [
+        {
+            "unit": "YR",
+            "sex": "T",
+            "age": "Y_LT1",
+            "region": "PT",
+            "year": 2020,
+            "value": 80.5,
+        }
+    ]
+
+
 def test_clean_data_does_not_modify_input(eu_life_expectancy_raw):
     """Cleaning must not mutate the raw DataFrame"""
     before = eu_life_expectancy_raw.copy()

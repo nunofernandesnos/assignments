@@ -17,8 +17,7 @@ _NON_COUNTRY_CODES = frozenset(
     }
 )
 
-
-class Region(Enum):
+class Region(str, Enum):
     """Geographic regions, including aggregate codes."""
 
     AL = "AL"
@@ -81,6 +80,9 @@ class Region(Enum):
     @classmethod
     def get_countries(cls) -> List["Region"]:
         """Return only the regions that are actual countries."""
-        return [
-            region for region in cls if region.value not in _NON_COUNTRY_CODES
-        ]
+        return [region for region in cls if region.value not in _NON_COUNTRY_CODES]
+
+    @classmethod
+    def countries(cls) -> List["Region"]:
+        """Return country codes, excluding aggregate and territorial totals."""
+        return cls.get_countries()

@@ -35,3 +35,16 @@ def test_main_other_region(eu_life_expectancy_raw):
         load.DATA_DIR / "fr_life_expectancy.csv", index=False
     )
     assert set(cleaned["region"]) == {"FR"}
+
+
+def test_main_json_pipeline():
+    """The default JSON source runs through cleaning and saving end to end."""
+    with patch("pandas.DataFrame.to_csv") as to_csv_mock:
+        cleaned = main()
+
+    to_csv_mock.assert_called_once_with(
+        load.DATA_DIR / "pt_life_expectancy.csv", index=False
+    )
+    assert not cleaned.empty
+    assert set(cleaned["region"]) == {Region.PT.value}
+    assert list(cleaned.columns) == ["unit", "sex", "age", "region", "year", "value"]

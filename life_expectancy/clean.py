@@ -9,18 +9,27 @@ ID_COLUMNS = ["unit", "sex", "age", "region"]
 
 def clean_data(raw: pd.DataFrame, region: Region = DEFAULT_REGION) -> pd.DataFrame:
     """Reshape the raw data to long format, clean it and select one region."""
-    # First column packs "unit,sex,age,geo\time" into one field
-    first_column = raw.columns[0]
-    raw = raw.copy()
-    raw[ID_COLUMNS] = raw[first_column].str.split(",", expand=True)
-    raw = raw.drop(columns=first_column)
+    if {"country", "life_expectancy"}.issubset(raw.columns):
+        long = raw.rename(
+            columns={"country": "region", "life_expectancy": "value"}
+        ).copy()
+        long = long[ID_COLUMNS + ["year", "value"]]
+        long["value"] = pd.to_numeric(long["value"], errors="coerce")
+    else:
+        # The TSV packs unit, sex, age, and region into its first column.
+        first_column = raw.columns[0]
+        wide = raw.copy()
+        wide[ID_COLUMNS] = wide[first_column].str.split(",", expand=True)
+        wide = wide.drop(columns=first_column)
+        long = wide.melt(id_vars=ID_COLUMNS, var_name="year", value_name="value")
+        long["value"] = pd.to_numeric(
+            long["value"].str.extract(r"(\d+\.?\d*)", expand=False),
+            errors="coerce",
+        )
 
-    long = raw.melt(id_vars=ID_COLUMNS, var_name="year", value_name="value")
-    long["year"] = long["year"].str.strip().astype(int)
-    # Values may carry flags (e.g. "8.6 b") or be ":" when missing
-    long["value"] = pd.to_numeric(
-        long["value"].str.extract(r"(\d+\.?\d*)", expand=False), errors="coerce"
-    )
+    long["year"] = pd.to_numeric(long["year"].astype(str).str.strip(), errors="coerce")
     long = long.dropna(subset=["value"])
+    long = long.dropna(subset=["year"])
+    long["year"] = long["year"].astype(int)
 
     return long[long["region"] == region.value]
