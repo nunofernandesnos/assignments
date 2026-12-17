@@ -1,10 +1,24 @@
-"""Valid Eurostat country and region codes."""
+"""Region enum with ISO country codes and aggregates."""
 from enum import Enum
 from typing import List
 
+_NON_COUNTRY_CODES = frozenset(
+    {
+        "DE_TOT",
+        "EA18",
+        "EA19",
+        "EEA30_2007",
+        "EEA31",
+        "EFTA",
+        "EU27_2007",
+        "EU27_2020",
+        "EU28",
+        "FX",
+    }
+)
 
 class Region(str, Enum):
-    """A country or aggregate region in the Eurostat life expectancy data."""
+    """Geographic regions, including aggregate codes."""
 
     AL = "AL"
     AM = "AM"
@@ -64,18 +78,11 @@ class Region(str, Enum):
     XK = "XK"
 
     @classmethod
+    def get_countries(cls) -> List["Region"]:
+        """Return only the regions that are actual countries."""
+        return [region for region in cls if region.value not in _NON_COUNTRY_CODES]
+
+    @classmethod
     def countries(cls) -> List["Region"]:
         """Return country codes, excluding aggregate and territorial totals."""
-        non_countries = {
-            cls.DE_TOT,
-            cls.EA18,
-            cls.EA19,
-            cls.EEA30_2007,
-            cls.EEA31,
-            cls.EFTA,
-            cls.EU27_2007,
-            cls.EU27_2020,
-            cls.EU28,
-            cls.FX,
-        }
-        return [region for region in cls if region not in non_countries]
+        return cls.get_countries()

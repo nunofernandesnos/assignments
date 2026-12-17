@@ -21,6 +21,7 @@ if __name__ == "__main__":  # pragma: no cover
     parser.add_argument(
         "--region",
         type=Region,
+        choices=list(Region),
         metavar="REGION",
         default=clean.DEFAULT_REGION,
         help="region code (default: PT)",

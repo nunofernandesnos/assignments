@@ -1,7 +1,7 @@
 """Cleaning of the EU life expectancy data"""
 import pandas as pd
 
-from life_expectancy.region import Region
+from .region import Region
 
 DEFAULT_REGION = Region.PT
 ID_COLUMNS = ["unit", "sex", "age", "region"]

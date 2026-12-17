@@ -1,14 +1,13 @@
-"""Tests for region codes."""
+"""Tests for the Region enum."""
 from life_expectancy.region import Region
 
 
-def test_countries_excludes_aggregate_regions():
-    """The country list excludes Eurostat aggregate and territory totals."""
-    countries = Region.countries()
-
+def test_get_countries_excludes_aggregates():
+    """Aggregate regions are excluded from both country-list APIs."""
+    countries = Region.get_countries()
     assert Region.PT in countries
-    assert Region.XK in countries
-    assert not {
+    assert Region.FR in countries
+    assert {
         Region.DE_TOT,
         Region.EA18,
         Region.EA19,
@@ -19,5 +18,6 @@ def test_countries_excludes_aggregate_regions():
         Region.EU27_2020,
         Region.EU28,
         Region.FX,
-    }.intersection(countries)
+    }.isdisjoint(countries)
     assert all(isinstance(country, Region) for country in countries)
+    assert Region.countries() == countries
