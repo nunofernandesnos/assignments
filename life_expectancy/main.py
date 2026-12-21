@@ -20,8 +20,10 @@ if __name__ == "__main__":  # pragma: no cover
     parser = argparse.ArgumentParser(description="Clean the EU life expectancy data")
     parser.add_argument(
         "--region",
-        default=clean.DEFAULT_REGION.value,
-        choices=[region.value for region in Region],
+        type=Region,
+        choices=list(Region),
+        metavar="REGION",
+        default=clean.DEFAULT_REGION,
         help="region code (default: PT)",
     )
-    main(Region(parser.parse_args().region))
+    main(parser.parse_args().region)

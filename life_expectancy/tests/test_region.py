@@ -3,9 +3,8 @@ from life_expectancy.region import Region
 
 
 def test_get_countries_excludes_aggregates():
-    """Aggregates must not be returned as countries."""
+    """Aggregate regions are excluded from both country-list APIs."""
     countries = Region.get_countries()
-
     assert Region.PT in countries
     assert Region.FR in countries
     assert {
@@ -20,3 +19,5 @@ def test_get_countries_excludes_aggregates():
         Region.EU28,
         Region.FX,
     }.isdisjoint(countries)
+    assert all(isinstance(country, Region) for country in countries)
+    assert Region.countries() == countries
